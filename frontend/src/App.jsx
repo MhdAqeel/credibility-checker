@@ -63,8 +63,14 @@ export default function App() {
   return (
     <div>
       <header className="app-header">
-        <h1>AI Misinformation Credibility Checker</h1>
-        <p>Linguistic Red-Flag Analysis + Live Web-Grounded Claim Verification</p>
+        <div className="header-inner">
+          <div className="logo-mark" aria-hidden="true">🛡️</div>
+          <div className="header-text">
+            <h1>AI Misinformation Credibility Checker</h1>
+            <p>Linguistic Red-Flag Analysis + Live Web-Grounded Claim Verification</p>
+          </div>
+          <span className="header-badge">Gemini Live</span>
+        </div>
       </header>
 
       <main className="main-container">
@@ -90,6 +96,14 @@ export default function App() {
           refreshTrigger={refreshHistoryCount}
         />
       </main>
+
+      <footer className="app-footer">
+        <div className="footer-divider" />
+        <p>
+          Credibility scores are heuristic signals combining linguistic pattern detection
+          with live web grounding — always verify important claims with primary sources.
+        </p>
+      </footer>
     </div>
   );
 }
