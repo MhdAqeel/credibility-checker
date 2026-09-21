@@ -11,7 +11,10 @@ export default function ResultsScreen({ result, onReset }) {
     credibility_score = 50,
     consensus_label = 'some_red_flags',
     flags = [],
-    claim_check_summary = 'No summary available.'
+    claim_check_summary = 'No summary available.',
+    provider = 'gemini',
+    usedSearchGrounding = true,
+    fallbackReason
   } = result;
 
   // Color logic based on score:
@@ -44,15 +47,47 @@ export default function ResultsScreen({ result, onReset }) {
   const scoreHex = credibility_score >= 67 ? '#22c55e' : credibility_score <= 33 ? '#ef4444' : '#f59e0b';
   const filledSegments = Math.round(credibility_score / 10);
 
+  const isGroq = provider === 'groq';
+
   return (
     <div className="card" style={{ padding: '28px' }}>
       <style>{`
         .ux-reset-btn { transition: all 0.2s ease; }
         .ux-reset-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.14); }
+        .provider-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          padding: 4px 10px;
+          border-radius: 999px;
+          margin-bottom: 12px;
+        }
       `}</style>
 
-      {/* Header: consensus verdict + headline */}
+      {/* Header: Provider badge + consensus verdict + headline */}
       <div style={{ textAlign: 'center', marginBottom: '26px' }}>
+        <div>
+          {isGroq ? (
+            <span className="provider-pill" style={{
+              background: 'rgba(241, 90, 63, 0.12)',
+              color: '#c2410c',
+              border: '1px solid rgba(241, 90, 63, 0.3)'
+            }} title={fallbackReason || 'Gemini rate-limited or unavailable'}>
+              ⚡ Groq Fallback (Web Evidence Grounded)
+            </span>
+          ) : (
+            <span className="provider-pill" style={{
+              background: 'rgba(31, 42, 68, 0.08)',
+              color: 'var(--navy-primary)',
+              border: '1px solid rgba(31, 42, 68, 0.2)'
+            }}>
+              🛡️ Gemini Primary (Google Search Grounded)
+            </span>
+          )}
+        </div>
+
         <span className={`consensus-badge ${badgeClass}`} style={{
           display: 'inline-flex', alignItems: 'center', gap: '6px',
           padding: '7px 16px', borderRadius: '999px', fontSize: '0.85rem', fontWeight: 700
@@ -124,12 +159,13 @@ export default function ResultsScreen({ result, onReset }) {
           textTransform: 'uppercase', letterSpacing: '0.06em', fontWeight: 700,
           marginBottom: '8px', color: 'var(--navy-primary)'
         }}>
-          🌐 Live Search & Web Grounding Summary
+          {isGroq ? '⚡ Corroborating Web Evidence Summary (Groq Fallback)' : '🌐 Live Google Search Grounding Summary'}
         </div>
         <div className="summary-text" style={{ fontSize: '0.92rem', lineHeight: 1.65 }}>
           {claim_check_summary}
         </div>
       </div>
+
 
       {/* Flagged Patterns */}
       <div style={{

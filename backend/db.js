@@ -30,9 +30,23 @@ async function initDb() {
       consensus_label TEXT NOT NULL,
       flags TEXT NOT NULL,
       claim_check_summary TEXT NOT NULL,
+      provider TEXT DEFAULT 'gemini',
+      used_search_grounding INTEGER DEFAULT 1,
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
   `);
+
+  // Migrate existing tables if columns are missing
+  try {
+    dbInstance.run("ALTER TABLE analysis_results ADD COLUMN provider TEXT DEFAULT 'gemini'");
+  } catch (e) {
+    // Column already exists
+  }
+  try {
+    dbInstance.run("ALTER TABLE analysis_results ADD COLUMN used_search_grounding INTEGER DEFAULT 1");
+  } catch (e) {
+    // Column already exists
+  }
 
   saveDbToFile();
   return dbInstance;
@@ -64,7 +78,9 @@ export async function saveResult(data) {
     credibility_score,
     consensus_label,
     flags,
-    claim_check_summary
+    claim_check_summary,
+    provider = 'gemini',
+    usedSearchGrounding = true
   } = data;
 
   const flagsString = Array.isArray(flags) ? JSON.stringify(flags) : (flags || '[]');
@@ -72,8 +88,8 @@ export async function saveResult(data) {
 
   dbInstance.run(
     `INSERT INTO analysis_results (
-      article_text, headline, credibility_score, consensus_label, flags, claim_check_summary, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      article_text, headline, credibility_score, consensus_label, flags, claim_check_summary, provider, used_search_grounding, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       articleText || '',
       headline || 'Untitled Article',
@@ -81,6 +97,8 @@ export async function saveResult(data) {
       consensus_label || 'some_red_flags',
       flagsString,
       claim_check_summary || 'No summary available.',
+      provider || 'gemini',
+      usedSearchGrounding ? 1 : 0,
       now
     ]
   );
@@ -99,6 +117,8 @@ export async function saveResult(data) {
     consensus_label: consensus_label || 'some_red_flags',
     flags: Array.isArray(flags) ? flags : JSON.parse(flagsString),
     claim_check_summary: claim_check_summary || 'No summary available.',
+    provider: provider || 'gemini',
+    usedSearchGrounding: Boolean(usedSearchGrounding),
     created_at: now
   };
 }
@@ -110,7 +130,7 @@ export async function saveResult(data) {
 export async function getRecentResults(limit = 10) {
   await initPromise;
   const res = dbInstance.exec(`
-    SELECT id, article_text, headline, credibility_score, consensus_label, flags, claim_check_summary, created_at
+    SELECT id, article_text, headline, credibility_score, consensus_label, flags, claim_check_summary, provider, used_search_grounding, created_at
     FROM analysis_results
     ORDER BY id DESC
     LIMIT ${parseInt(limit, 10) || 10}
@@ -138,10 +158,13 @@ export async function getRecentResults(limit = 10) {
 
     return {
       ...item,
-      flags: parsedFlags
+      flags: parsedFlags,
+      provider: item.provider || 'gemini',
+      usedSearchGrounding: item.used_search_grounding !== undefined ? Boolean(item.used_search_grounding) : true
     };
   });
 }
+
 
 export default {
   saveResult,
