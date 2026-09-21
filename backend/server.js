@@ -2,7 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
 import { saveResult, getRecentResults } from './db.js';
-import { analyzeArticle } from './geminiService.js';
+import llm from './services/llm.js';
 
 dotenv.config();
 
@@ -16,7 +16,8 @@ app.use(express.json({ limit: '2mb' }));
 /**
  * POST /api/analyze
  * Body: { articleText: string }
- * Performs credibility analysis via Gemini API and persists the result to SQLite.
+ * Performs credibility analysis via unified LLM service (Gemini primary, Groq fallback)
+ * and persists the result to SQLite.
  */
 app.post('/api/analyze', async (req, res) => {
   try {
@@ -26,7 +27,7 @@ app.post('/api/analyze', async (req, res) => {
       return res.status(400).json({ error: 'Please provide valid article text to analyze.' });
     }
 
-    const analysisResult = await analyzeArticle(articleText.trim());
+    const analysisResult = await llm.analyze(articleText.trim());
 
     if (analysisResult.error) {
       return res.status(500).json({ error: analysisResult.error });
@@ -55,8 +56,11 @@ app.get('/api/history', async (req, res) => {
 });
 
 // Start Express Server
-app.listen(PORT, () => {
+app.listen(PORT, async () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
+  // Verify Groq model catalog on startup
+  await llm.verifyGroqModel();
 });
 
 export default app;
+

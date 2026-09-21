@@ -125,8 +125,18 @@ export default function HistoryList({ onSelectResult, refreshTrigger }) {
                   }}>
                     {item.headline || 'Untitled Article'}
                   </div>
-                  <div className="history-meta" style={{ fontSize: '0.78rem', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '5px' }}>
-                    🕒 {formatDate(item.created_at)}
+                  <div className="history-meta" style={{ fontSize: '0.78rem', marginTop: '3px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    <span>🕒 {formatDate(item.created_at)}</span>
+                    <span style={{
+                      fontSize: '0.7rem',
+                      fontWeight: 600,
+                      padding: '1px 6px',
+                      borderRadius: '4px',
+                      background: item.provider === 'groq' ? 'rgba(241,90,63,0.12)' : 'rgba(31,42,68,0.08)',
+                      color: item.provider === 'groq' ? '#c2410c' : 'var(--navy-primary)'
+                    }}>
+                      {item.provider === 'groq' ? '⚡ Groq' : '🛡️ Gemini'}
+                    </span>
                   </div>
                 </div>
 
