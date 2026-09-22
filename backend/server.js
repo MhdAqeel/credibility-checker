@@ -1,9 +1,18 @@
 import express from 'express';
 import cors from 'cors';
 import dotenv from 'dotenv';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
 import { saveResult, getRecentResults } from './db.js';
 import llm from './services/llm.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+// Robust environment variable loading (backend/.env, root/.env, and cwd)
+dotenv.config({ path: path.join(__dirname, '.env') });
+dotenv.config({ path: path.join(__dirname, '../.env') });
 dotenv.config();
 
 const app = express();
@@ -55,6 +64,29 @@ app.get('/api/history', async (req, res) => {
   }
 });
 
+// Serve frontend static assets if built
+const clientDistCandidates = [
+  path.join(__dirname, '../frontend/dist'),
+  path.join(__dirname, 'public'),
+  path.join(__dirname, 'dist'),
+  path.join(process.cwd(), 'frontend/dist'),
+  path.join(process.cwd(), 'dist')
+];
+const clientDistPath = clientDistCandidates.find(p => fs.existsSync(p));
+
+if (clientDistPath) {
+  console.log(`[Static] Serving frontend static assets from: ${clientDistPath}`);
+  app.use(express.static(clientDistPath));
+
+  // SPA fallback for non-API routes
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api')) {
+      return next();
+    }
+    res.sendFile(path.join(clientDistPath, 'index.html'));
+  });
+}
+
 // Start Express Server
 app.listen(PORT, async () => {
   console.log(`Backend server running on http://localhost:${PORT}`);
@@ -63,4 +95,5 @@ app.listen(PORT, async () => {
 });
 
 export default app;
+
 

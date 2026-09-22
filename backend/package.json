@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node test-fallback.js"
+    "test": "node tests/fallback.test.js"
   },
   "dependencies": {
     "@google/generative-ai": "^0.22.0",
