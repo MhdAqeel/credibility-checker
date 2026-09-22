@@ -64,12 +64,10 @@ export default function App() {
     <div>
       <header className="app-header">
         <div className="header-inner">
-          <div className="logo-mark" aria-hidden="true">🛡️</div>
           <div className="header-text">
             <h1>AI Misinformation Credibility Checker</h1>
             <p>Linguistic Red-Flag Analysis + Live Web-Grounded Claim Verification</p>
           </div>
-          <span className="header-badge">Gemini Live</span>
         </div>
       </header>
 
