@@ -289,7 +289,7 @@ credibility-checker/
 ├── backend/
 │   ├── server.js              # Express API + Static SPA serving
 │   ├── db.js                  # SQLite WASM schema & persistence
-│   ├── geminiService.js       # Scoring formulas & weight compilation
+│   ├── scoringEngine.js       # 4-signal weighted scoring formula (pure math, no API calls)
 │   ├── tests/
 │   │   └── fallback.test.js   # Automated fallback & regression test suite
 │   ├── .env.example           # Environment template
