@@ -121,7 +121,6 @@ flowchart TD
 ### High-Availability Resilient Fallback
 - **Automatic Fallback on Rate Limits (429) & Outages**: If Google Gemini returns an HTTP 429 Quota Exceeded error or 503 High Demand, the circuit breaker instantly fails over to **Groq (`gpt-oss-120b`)** in milliseconds.
 - **Scraped Evidence Grounding**: If Gemini's Google Search Grounding tool hits quota limits, the system transparently injects the multi-engine scraped evidence directly into the LLM prompt.
-- **In-Memory SHA-256 Caching**: Identical articles submitted multiple times are served from in-memory cache in `< 5ms`.
 
 ---
 
@@ -194,7 +193,7 @@ npm run dev
 cd backend
 npm test
 ```
-*Executes `tests/fallback.test.js` (automated test suite verifying deterministic heuristics, circuit breaker cooldown, Groq fallback routing, and cache hits).*
+*Executes `tests/fallback.test.js` (automated test suite verifying deterministic heuristics, circuit breaker cooldown, and Groq fallback routing).*
 
 ---
 
