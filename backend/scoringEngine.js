@@ -1,13 +1,14 @@
 /**
- * geminiService.js — Multi-Signal Credibility Scoring Engine
+ * scoringEngine.js — Multi-Signal Credibility Scoring Engine
  * 
- * Replaces the old single-LLM scoring with a 4-signal weighted system:
+ * Pure mathematical scoring formula with zero API calls.
+ * Combines 4 independent signal layers into a single weighted credibility score:
  *   Signal 1: Deterministic Text Analysis (20%)  — textAnalyzer.js
  *   Signal 2: Evidence Quality Metrics   (25%)  — evidenceService.js metrics
  *   Signal 3: Source Origin Fidelity     (10%)  — evidenceService.js traceOrigin
  *   Signal 4: LLM Analysis + Confidence  (45%)  — llm.js output
  * 
- * Even if the LLM hallucinates, 45% of the score comes from objective signals.
+ * Even if the LLM hallucinates, 55% of the score comes from objective signals.
  */
 
 // ==========================================
