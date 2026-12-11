@@ -12,6 +12,8 @@
 
 ---
 
+🔗 **Live demo:** [credibility-checker on Azure](https://credibility-checker-g4h2grdyfgcke8fv.centralindia-01.azurewebsites.net)
+
 ## 📖 Table of Contents
 1. [Project Overview & Motivation](#-project-overview--motivation)
 2. [The 4-Signal Credibility Scoring Engine](#-the-4-signal-credibility-scoring-engine)
