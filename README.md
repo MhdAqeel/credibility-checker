@@ -17,10 +17,11 @@
 2. [The 4-Signal Credibility Scoring Engine](#-the-4-signal-credibility-scoring-engine)
 3. [System Architecture & Multi-LLM Fallback](#-system-architecture--multi-llm-fallback)
 4. [Lecturer Quick-Start Guide (Docker)](#-lecturer-quick-start-guide-docker)
-5. [Local Development Setup](#-local-development-setup)
-6. [Evaluator Test Cases (Reproducible Demos)](#-evaluator-test-cases-reproducible-demos)
-7. [API Specification](#-api-specification)
-8. [Project Structure](#-project-structure)
+5. [Public Demo Deployment (Render)](#-public-demo-deployment-render)
+6. [Local Development Setup](#-local-development-setup)
+7. [Evaluator Test Cases (Reproducible Demos)](#-evaluator-test-cases-reproducible-demos)
+8. [API Specification](#-api-specification)
+9. [Project Structure](#-project-structure)
 
 ---
 
@@ -158,6 +159,30 @@ To stop the container:
 ```bash
 docker compose down
 ```
+
+---
+
+## 🚀 Public Demo Deployment (Render)
+
+GitHub hosts this project's source code; Render runs the application and gives it a public URL. This repository includes a [`render.yaml`](./render.yaml) Blueprint that builds the existing Docker image, serves the React frontend and Express API together, and stores SQLite data on a persistent disk.
+
+### Before deploying
+
+- Push this repository to GitHub and make sure your Render account can access it.
+- Create at least one AI provider key; configuring both Gemini and Groq enables fallback.
+- The Blueprint provisions a paid Render web service and persistent disk. Review Render's current pricing before creating it; no cloud resources are created until you apply the Blueprint.
+
+### Deploy
+
+1. In the Render Dashboard, create a **Blueprint** and connect this GitHub repository.
+2. Select the repository's root `render.yaml` and review the resources it will create.
+3. When prompted, enter `GEMINI_API_KEY` and `GROQ_API_KEY` in Render's environment-variable form. These values are marked `sync: false` so they are not stored in the repository. Set at least one key; set both for provider fallback.
+4. Apply the Blueprint and wait for the Docker build and health check to complete.
+5. Open the service's `https://<service-name>.onrender.com` URL and share it with visitors. With automatic deploys enabled in Render, later pushes to the connected branch update the site.
+
+The persistent disk is mounted at `/var/data`, where the service stores `credibility.db`. Analysis history therefore survives service restarts and deploys. The app has a shared history for all visitors, and submitted article text is retained and visible in that history. **Do not submit private or sensitive text.** Article text is also sent to the configured AI provider for analysis.
+
+Because the analysis endpoint is public, visitors can use your configured AI-provider quota. Monitor provider usage and configure provider-side usage limits before sharing the URL widely.
 
 ---
 

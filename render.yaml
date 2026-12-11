@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: credibility-checker
+    runtime: docker
+    plan: 1c-2g
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/history
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DB_PATH
+        value: /var/data/credibility.db
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: FORCE_GEMINI_FAIL
+        value: "false"
+    disk:
+      name: credibility-data
+      mountPath: /var/data
+      sizeGB: 1

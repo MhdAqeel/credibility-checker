@@ -64,6 +64,10 @@ export default function SubmissionScreen({ onSubmit, error }) {
         </div>
       )}
 
+      <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', margin: '0 0 10px' }}>
+        Public demo: submitted text is sent to the configured AI provider and saved in shared history visible to all visitors. Do not submit private or sensitive content.
+      </p>
+
       <form onSubmit={handleSubmit}>
         <textarea
           className="textarea-field ux-textarea"
